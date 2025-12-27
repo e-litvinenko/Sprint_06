@@ -8,6 +8,7 @@ class TestFAQ:
     @allure.feature("FAQ")
     @allure.story("Проверка выпадающего списка вопросов")
     @allure.severity(allure.severity_level.NORMAL)
+    @allure.title("Проверка текста ответов на вопросы в разделе FAQ")
     @pytest.mark.parametrize(
         "question_index,expected_text",
         [

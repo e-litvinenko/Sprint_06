@@ -23,7 +23,7 @@ class OrderPage(BasePage):
     ORDER_BUTTON = (By.XPATH, ".//button[@class='Button_Button__ra12g Button_Middle__1CSJM' and text()='Заказать']")
 
     CONFIRM_ORDER_BUTTON = (By.XPATH, ".//button[text()='Да']")
-    SUCCESS_MESSAGE = (By.XPATH, ".//div[contains(@class, 'Order_ModalHeader')]")
+    SUCCESS_MESSAGE = (By.XPATH, ".//div[contains(@class, 'Order_ModalHeader') and contains(text(), 'Заказ оформлен')]")
     ORDER_NUMBER = (By.XPATH, ".//div[contains(@class, 'Order_Text')]")
 
     @allure.step("Заполнение первой страницы заказа")

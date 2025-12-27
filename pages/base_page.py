@@ -9,34 +9,24 @@ class BasePage:
         self.base_url = "https://qa-scooter.praktikum-services.ru/"
 
     def _wait_for_element(self, locator, time=10, find_multiple=False, visible=False):
-        
-        try:
-            if find_multiple:
-                if visible:
-                    return WebDriverWait(self.driver, time).until(
-                        EC.visibility_of_all_elements_located(locator)
-                    )
-                else:
-                    return WebDriverWait(self.driver, time).until(
-                        EC.presence_of_all_elements_located(locator)
-                    )
+        if find_multiple:
+            if visible:
+                return WebDriverWait(self.driver, time).until(
+                    EC.visibility_of_all_elements_located(locator)
+                )
             else:
-                if visible:
-                    return WebDriverWait(self.driver, time).until(
-                        EC.visibility_of_element_located(locator)
-                    )
-                else:
-                    return WebDriverWait(self.driver, time).until(
-                        EC.presence_of_element_located(locator)
-                    )
-        except Exception:
-            
-            allure.attach(
-                self.driver.get_screenshot_as_png(),
-                name="screenshot_on_error",
-                attachment_type=allure.attachment_type.PNG
-            )
-            raise
+                return WebDriverWait(self.driver, time).until(
+                    EC.presence_of_all_elements_located(locator)
+                )
+        else:
+            if visible:
+                return WebDriverWait(self.driver, time).until(
+                    EC.visibility_of_element_located(locator)
+                )
+            else:
+                return WebDriverWait(self.driver, time).until(
+                    EC.presence_of_element_located(locator)
+                )
 
     def find_element(self, locator, time=10):
         with allure.step(f"Поиск элемента: {locator}"):

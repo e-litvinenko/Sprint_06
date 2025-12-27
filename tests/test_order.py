@@ -1,3 +1,5 @@
+# test_order.py - добавьте аннотации @allure.title
+
 import pytest
 import allure
 from selenium.webdriver.support.ui import WebDriverWait
@@ -7,9 +9,13 @@ from pages.order_page import OrderPage
 
 
 class TestOrderScooter:
+    # Константы для URL
+    MAIN_PAGE_URL = "https://qa-scooter.praktikum-services.ru/"
+    
     @allure.feature("Заказ самоката")
     @allure.story("Позитивный сценарий заказа через верхнюю кнопку")
     @allure.severity(allure.severity_level.CRITICAL)
+    @allure.title("Позитивный тест заказа самоката через {order_button_position} кнопку")
     @pytest.mark.parametrize(
         "order_button_position,user_data",
         [
@@ -82,6 +88,7 @@ class TestOrderScooter:
     @allure.feature("Навигация")
     @allure.story("Проверка перехода на главную через логотип Самоката")
     @allure.severity(allure.severity_level.NORMAL)
+    @allure.title("Проверка перехода на главную страницу через логотип Самоката")
     def test_scooter_logo_navigation(self, setup):
         with allure.step("Открытие главной страницы"):
             main_page = MainPage(setup)
@@ -92,12 +99,13 @@ class TestOrderScooter:
 
         with allure.step("Проверка URL главной страницы"):
             current_url = main_page.get_current_url()
-            assert current_url == "https://qa-scooter.praktikum-services.ru/", \
+            assert current_url == self.MAIN_PAGE_URL, \
                 f"Неверный URL после клика на логотип: {current_url}"
 
     @allure.feature("Навигация")
     @allure.story("Проверка перехода на Дзен через логотип Яндекса")
     @allure.severity(allure.severity_level.NORMAL)
+    @allure.title("Проверка перехода на Яндекс.Дзен через логотип Яндекса")
     def test_yandex_logo_navigation(self, setup):
         with allure.step("Открытие главной страницы"):
             main_page = MainPage(setup)
@@ -113,10 +121,8 @@ class TestOrderScooter:
             wait = WebDriverWait(setup, 10)
             wait.until(EC.number_of_windows_to_be(2))
             
-            for window_handle in setup.window_handles:
-                if window_handle != original_window:
-                    setup.switch_to.window(window_handle)
-                    break
+            new_window = setup.window_handles[-1]
+            setup.switch_to.window(new_window)
             
             wait.until(lambda driver: driver.current_url != "about:blank")
 
