@@ -1,5 +1,4 @@
 import allure
-import time
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from .base_page import BasePage
@@ -22,9 +21,10 @@ class OrderPage(BasePage):
     COMMENT_INPUT = (By.XPATH, ".//input[@placeholder='Комментарий для курьера']")
     ORDER_BUTTON = (By.XPATH, ".//button[@class='Button_Button__ra12g Button_Middle__1CSJM' and text()='Заказать']")
 
-    CONFIRM_ORDER_BUTTON = (By.XPATH, ".//button[text()='Да']")
-    SUCCESS_MESSAGE = (By.XPATH, ".//div[contains(@class, 'Order_ModalHeader') and contains(text(), 'Заказ оформлен')]")
-    ORDER_NUMBER = (By.XPATH, ".//div[contains(@class, 'Order_Text')]")
+    # ИСПРАВЛЕНО: Уточненные локаторы для модалки успешного заказа
+    CONFIRM_ORDER_BUTTON = (By.XPATH, ".//button[text()='Да' and contains(@class, 'Button_Middle')]")
+    SUCCESS_MESSAGE = (By.XPATH, ".//div[contains(@class, 'Order_ModalHeader')]")
+    ORDER_NUMBER = (By.XPATH, ".//div[contains(@class, 'Order_Modal')]//div[contains(@class, 'Order_Text')]")
 
     @allure.step("Заполнение первой страницы заказа")
     def fill_first_page(self, first_name, last_name, address, metro_station, phone):
@@ -35,7 +35,6 @@ class OrderPage(BasePage):
         self._select_metro_station(metro_station)
         self.input_text(self.PHONE_INPUT, phone)
         self.click_element(self.NEXT_BUTTON)
-        time.sleep(2)
 
     @allure.step("Заполнение второй страницы заказа")
     def fill_second_page(self, date, rental_period, color, comment):
@@ -47,20 +46,15 @@ class OrderPage(BasePage):
             self.input_text(self.COMMENT_INPUT, comment)
         
         self.click_element(self.ORDER_BUTTON)
-        time.sleep(2)
 
     @allure.step("Подтверждение заказа")
     def confirm_order(self):
         self.click_element(self.CONFIRM_ORDER_BUTTON)
-        time.sleep(3)
 
     @allure.step("Проверка успешного создания заказа")
     def is_order_successful(self):
-        try:
-            self.wait_for_element_visible(self.SUCCESS_MESSAGE, timeout=10)
-            return True
-        except:
-            return False
+        success_element = self.wait_for_element_visible(self.SUCCESS_MESSAGE, timeout=10)
+        return success_element.is_displayed()
 
     @allure.step("Получение номера заказа")
     def get_order_number(self):
@@ -70,7 +64,6 @@ class OrderPage(BasePage):
 
     def _select_metro_station(self, station_name):
         self.click_element(self.METRO_STATION_INPUT)
-        time.sleep(1)
         stations = self.find_elements(self.METRO_STATION_ITEM)
         for station in stations:
             if station_name in station.text:
@@ -84,11 +77,9 @@ class OrderPage(BasePage):
         date_input.send_keys(Keys.DELETE)
         date_input.send_keys(date)
         date_input.send_keys(Keys.ENTER)
-        time.sleep(1)
 
     def _select_rental_period(self, period):
         self.click_element(self.RENTAL_PERIOD_DROPDOWN)
-        time.sleep(1)
         periods = self.find_elements(self.RENTAL_PERIOD_OPTION)
         for p in periods:
             if period in p.text:

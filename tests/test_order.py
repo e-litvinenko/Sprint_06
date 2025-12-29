@@ -1,9 +1,5 @@
-# test_order.py - добавьте аннотации @allure.title
-
 import pytest
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.main_page import MainPage
 from pages.order_page import OrderPage
 
@@ -49,20 +45,20 @@ class TestOrderScooter:
             )
         ]
     )
-    def test_order_scooter_positive(self, setup, order_button_position, user_data):
+    def test_order_scooter_positive(self, driver, order_button_position, user_data):
         with allure.step("Открытие главной страницы"):
-            main_page = MainPage(setup)
+            main_page = MainPage(driver)
             main_page.accept_cookies()
 
         with allure.step(f"Клик по кнопке заказа ({order_button_position})"):
             if order_button_position == "top":
                 main_page.click_top_order_button()
             else:
-                setup.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+                main_page.scroll_to_bottom()
                 main_page.click_bottom_order_button()
 
         with allure.step("Заполнение первой страницы заказа"):
-            order_page = OrderPage(setup)
+            order_page = OrderPage(driver)
             order_page.fill_first_page(
                 user_data["first_name"],
                 user_data["last_name"],
@@ -89,9 +85,9 @@ class TestOrderScooter:
     @allure.story("Проверка перехода на главную через логотип Самоката")
     @allure.severity(allure.severity_level.NORMAL)
     @allure.title("Проверка перехода на главную страницу через логотип Самоката")
-    def test_scooter_logo_navigation(self, setup):
+    def test_scooter_logo_navigation(self, driver):
         with allure.step("Открытие главной страницы"):
-            main_page = MainPage(setup)
+            main_page = MainPage(driver)
             main_page.accept_cookies()
 
         with allure.step("Клик по логотипу Самоката"):
@@ -106,32 +102,35 @@ class TestOrderScooter:
     @allure.story("Проверка перехода на Дзен через логотип Яндекса")
     @allure.severity(allure.severity_level.NORMAL)
     @allure.title("Проверка перехода на Яндекс.Дзен через логотип Яндекса")
-    def test_yandex_logo_navigation(self, setup):
+    def test_yandex_logo_navigation(self, driver):
         with allure.step("Открытие главной страницы"):
-            main_page = MainPage(setup)
+            main_page = MainPage(driver)
             main_page.accept_cookies()
 
         with allure.step("Сохраняем исходное окно"):
-            original_window = setup.current_window_handle
+            original_window = main_page.get_current_window_handle()
 
         with allure.step("Клик по логотипу Яндекса"):
             main_page.click_yandex_logo()
 
-        with allure.step("Ожидание и переключение на новое окно"):
-            wait = WebDriverWait(setup, 10)
-            wait.until(EC.number_of_windows_to_be(2))
+        with allure.step("Ожидание второго окна и переключение на него"):
+            # Ждем появления второго окна
+            main_page.wait_for_number_of_windows(2)
             
-            new_window = setup.window_handles[-1]
-            setup.switch_to.window(new_window)
+            # Получаем все окна и переключаемся на последнее (новое)
+            window_handles = main_page.get_window_handles()
+            new_window = window_handles[-1]
+            main_page.switch_to_window(new_window)
             
-            wait.until(lambda driver: driver.current_url != "about:blank")
+            # Ждем загрузки URL в новом окне
+            main_page.wait_for_url_not_blank()
 
         with allure.step("Проверка URL Дзена"):
-            current_url = setup.current_url
+            current_url = main_page.get_current_url()
             
             assert any(domain in current_url for domain in ['dzen.ru', 'zen.yandex.ru']), \
                 f"Неверный URL после клика на логотип Яндекс: {current_url}"
 
         with allure.step("Закрытие нового окна и возврат к исходному"):
-            setup.close()
-            setup.switch_to.window(original_window)
+            main_page.close_current_window()
+            main_page.switch_to_window(original_window)

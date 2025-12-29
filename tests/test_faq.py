@@ -22,16 +22,16 @@ class TestFAQ:
             (7, "Да, обязательно. Всем самокатов! И Москве, и Московской области.")
         ]
     )
-    def test_faq_questions(self, setup, question_index, expected_text):
+    def test_faq_questions(self, driver, question_index, expected_text):  # Исправлено: setup → driver
         with allure.step("Открытие главной страницы и принятие куки"):
-            main_page = MainPage(setup)
+            main_page = MainPage(driver)  # Исправлено: setup → driver
             main_page.accept_cookies()
 
         with allure.step("Прокрутка к разделу FAQ"):
             main_page.scroll_to_faq()
 
         with allure.step(f"Клик по вопросу с индексом {question_index}"):
-            faq_page = FaqPage(setup)
+            faq_page = FaqPage(driver)  # Исправлено: setup → driver
             faq_page.click_question_by_index(question_index)
             
             assert faq_page.is_answer_displayed_by_index(question_index), \

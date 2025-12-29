@@ -1,17 +1,17 @@
 import allure
-import time
 from selenium.webdriver.common.by import By
 from .base_page import BasePage
 
 
 class MainPage(BasePage):
     
+    # Локаторы
     ORDER_BUTTON_TOP = (By.XPATH, "//button[text()='Заказать']")
-    ORDER_BUTTON_BOTTOM = (By.XPATH, "//button[@class='Button_Button__ra12g Button_Middle__1CSJM']")
-    FAQ_SECTION = (By.XPATH, "//div[text()='Вопросы о важном']")
+    ORDER_BUTTON_BOTTOM = (By.XPATH, "(//button[text()='Заказать'])[2]")
     SCOOTER_LOGO = (By.XPATH, "//a[@class='Header_LogoScooter__3lsAR']")
     YANDEX_LOGO = (By.XPATH, "//a[@class='Header_LogoYandex__3TSOI']")
     COOKIE_BUTTON = (By.ID, "rcc-confirm-button")
+    FAQ_SECTION = (By.CLASS_NAME, "accordion")
 
     @allure.step("Клик по верхней кнопке заказа")
     def click_top_order_button(self):
@@ -19,13 +19,9 @@ class MainPage(BasePage):
 
     @allure.step("Клик по нижней кнопке заказа")
     def click_bottom_order_button(self):
+        # Прокручиваем к нижней части перед кликом
+        self.scroll_to_bottom()
         self.click_element(self.ORDER_BUTTON_BOTTOM)
-
-    @allure.step("Прокрутка к разделу FAQ")
-    def scroll_to_faq(self):
-        
-        self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-        time.sleep(2)
 
     @allure.step("Клик на логотип Самоката")
     def click_scooter_logo(self):
@@ -39,6 +35,15 @@ class MainPage(BasePage):
     def accept_cookies(self):
         try:
             self.click_element(self.COOKIE_BUTTON)
-            time.sleep(1)
-        except:
+        except Exception:
+            # Куки могут отсутствовать - это нормально
             pass
+
+    @allure.step("Прокрутка к разделу FAQ")
+    def scroll_to_faq(self):
+        # Прокручиваем к элементу FAQ или вниз страницы
+        self.execute_script("window.scrollTo(0, 800);")
+
+    @allure.step("Прокрутка к нижней части страницы")
+    def scroll_to_bottom(self):
+        self.execute_script("window.scrollTo(0, document.body.scrollHeight);")

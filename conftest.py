@@ -1,26 +1,15 @@
 import pytest
 from selenium import webdriver
-from selenium.webdriver.firefox.service import Service
 
-
-@pytest.fixture(scope="function")
+@pytest.fixture
 def driver():
-    
+    """Единая фикстура для создания, настройки и закрытия драйвера"""
     options = webdriver.FirefoxOptions()
     options.add_argument("--window-size=1920,1080")
     
-    # Просто используем системный Firefox
-    # Убедитесь, что Firefox установлен
     driver = webdriver.Firefox(options=options)
-    driver.implicitly_wait(5)
+    driver.get("https://qa-scooter.praktikum-services.ru/")
+    driver.maximize_window()
     
     yield driver
     driver.quit()
-
-
-@pytest.fixture(scope="function")
-def setup(driver):
-    
-    driver.get("https://qa-scooter.praktikum-services.ru/")
-    driver.maximize_window()
-    yield driver
